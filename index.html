@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gr3nja Chat</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #222 0%, #2a2a2a 100%);
+            color: #e0e0e0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+        }
+        nav {
+            background-color: #1a1a1a;
+            padding: 0.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-radius: 0 0 18px 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+            width: 100vw;
+            max-width: 100vw;
+        }
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            max-width: 100vw;
+        }
+        nav a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: color 0.2s, background 0.2s;
+            border-radius: 8px;
+            padding: 0.3em 0.8em;
+        }
+        nav a:hover {
+            color: #222;
+            background: #82af3c;
+        }
+        .main-wrapper {
+            width: 100vw;
+            max-width: 100vw;
+            margin: 3rem 0 2rem 0;
+            background: linear-gradient(135deg, #232a23 0%, #222 100%);
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+            padding: 2.5rem 0;
+        }
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 0.7rem;
+            text-align: center;
+            background: linear-gradient(90deg, #82af3c 30%, #e0e0e0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .desc, .desc2 {
+            color: #b0b0b0;
+            font-size: 1.15rem;
+            margin-bottom: 2rem;
+            line-height: 1.7;
+            text-align: center;
+            width: 100vw;
+            max-width: 100vw;
+            box-sizing: border-box;
+        }
+        .desc2 {
+            margin-top: 1.5rem;
+            margin-bottom: 2rem;
+            color: #e0e0e0;
+            background: rgba(40,60,30,0.18);
+            border-radius: 12px;
+            padding: 1.2rem 0.7rem;
+            max-width: 100vw;
+            margin-left: auto;
+            margin-right: auto;
+            box-sizing: border-box;
+        }
+        .btn-main {
+            display: block;
+            background: #82af3c;
+            color: #222;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin: 0 auto 2rem auto;
+            box-shadow: 0 2px 8px rgba(130,175,60,0.10);
+            transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            text-align: center;
+            max-width: 300px;
+        }
+        .btn-main:hover {
+            background: #a2d15c;
+            color: #222;
+            box-shadow: 0 4px 16px rgba(130,175,60,0.18);
+        }
+        .community-box {
+            background: linear-gradient(135deg, #1a1a1a 60%, #222 100%);
+            border-radius: 18px;
+            padding: 1.2rem 1rem;
+            margin: 2rem auto 0 auto;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.10);
+            max-width: 100vw;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .community-box h3 {
+            color: #82af3c;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        .community-box a {
+            color: #82af3c;
+            text-decoration: underline;
+        }
+        .community-box a:hover {
+            color: #a2d15c;
+        }
+        footer {
+            background: linear-gradient(90deg, #1a1a1a 60%, #222 100%);
+            color: #888;
+            text-align: center;
+            padding: 1.5rem 0 1rem 0;
+            font-size: 0.95rem;
+            margin-top: 2rem;
+            border-radius: 18px 18px 0 0;
+            width: 100vw;
+            max-width: 100vw;
+            box-sizing: border-box;
+        }
+        footer a {
+            color: #82af3c;
+            text-decoration: none;
+        }
+        footer a:hover {
+            text-decoration: underline;
+        }
+        /* マトリックス演出用 */
+        #matrix-overlay {
+            position: fixed;
+            z-index: 9999;
+            left: 0; top: 0; right: 0; bottom: 0;
+            width: 100vw; height: 100vh;
+            background: #111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 1s;
+        }
+        #matrix-canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+        #matrix-center-text {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            color: #82af3c;
+            font-size: 3.5rem;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-weight: bold;
+            letter-spacing: 0.15em;
+            text-shadow: 0 0 16px #82af3c, 0 0 32px #222;
+            pointer-events: none;
+            user-select: none;
+            z-index: 10000;
+        }
+        #matrix-overlay.hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+        @media (max-width: 700px) {
+            .main-wrapper {
+                padding: 1.2rem 0.5rem;
+            }
+            #matrix-center-text {
+                font-size: 2rem;
+            }
+            .desc2 {
+                padding: 1.2rem 0.2rem;
+            }
+            .community-box {
+                padding: 1.2rem 0.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="matrix-overlay">
+        <canvas id="matrix-canvas"></canvas>
+        <div id="matrix-center-text">Gr3nja</div>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="https://kiarinabcc.github.io/Gr3nja-Home/">Home</a></li>
+        <li><a href="https://kiarinabcc.github.io/Gr3nja-Chat/">Chat</a></li>
+        <li><a href="#docs">未決定</a></li>
+        <li><a href="#community">未決定</a></li>
+        <li><a href="#news">未決定</a></li>
+      </ul>
+    </nav>
+    <div class="main-wrapper">
+        <h1>Gr3nja | Home</h1>
+        <div class="desc">
+            Gr3njaは<b>誰もが自由に参加可能な開発、研究用コミュニティ</b>です。<br>
+            あなたもGr3njaのメンバーになりませんか？
+        </div>
+        <div class="desc2">
+            現在未決定<br>
+            ここにテキストを入力<br>
+            ここにテキストを入力<br>
+            ここにテキストを入力<br>
+             ここにテキストを入力
+        </div>
+        <div class="community-box">
+            <h3>コミュニティ</h3>
+            <p>
+                ここにテキストを入力<br>
+                <a href="#community">未決定</a>
+            </p>
+        </div>
+    </div>
+    <footer>
+        &copy; 2025 Gr3nja Chat. All rights reserved.<br>
+        <a href="#privacy">プライバシーポリシー</a> | <a href="#terms">利用規約</a>
+    </footer>
+    <script>
+    // マトリックス演出
+    window.addEventListener('DOMContentLoaded', function() {
+        const overlay = document.getElementById('matrix-overlay');
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+
+        // 英字・数字のみ
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        const baseFontSize = 13;
+        const minFontSize = baseFontSize * 0.5;
+        const maxFontSize = baseFontSize * 1.5;
+
+        // カラム数
+        let columns = Math.floor(width / minFontSize) * 2;
+
+        // カラム情報をランダムな順序で管理
+        let colIndices = Array.from({length: columns}, (_, i) => i);
+        // シャッフル
+        for (let i = colIndices.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [colIndices[i], colIndices[j]] = [colIndices[j], colIndices[i]];
+        }
+
+        // 各カラムの状態
+        let drops = [];
+        let fontSizes = [];
+        let colX = [];
+
+        function initMatrix() {
+            columns = Math.floor(width / minFontSize) * 2;
+            colIndices = Array.from({length: columns}, (_, i) => i);
+            for (let i = colIndices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [colIndices[i], colIndices[j]] = [colIndices[j], colIndices[i]];
+            }
+            drops = [];
+            fontSizes = [];
+            colX = [];
+            for(let i = 0; i < columns; i++) {
+                drops[i] = Math.floor(Math.random() * (height / baseFontSize));
+                fontSizes[i] = minFontSize + Math.random() * (maxFontSize - minFontSize);
+                colX[i] = i * (width / columns);
+            }
+        }
+        initMatrix();
+
+        // 量を後半にかけて多くする
+        const totalFrames = 80; // 約4秒(50ms*80)
+        let currentFrame = 0;
+        let appeared = Array(columns).fill(false);
+
+        // 各カラムの出現タイミングをランダムに決定
+        let appearFrames = [];
+        for(let i = 0; i < columns; i++) {
+            appearFrames[i] = Math.floor(Math.random() * totalFrames);
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(17,17,17,0.16)';
+            ctx.fillRect(0, 0, width, height);
+
+            for(let k = 0; k < columns; k++) {
+                if(currentFrame >= appearFrames[k]) {
+                    appeared[k] = true;
+                }
+                if(appeared[k]) {
+                    ctx.font = fontSizes[k] + "px monospace";
+                    const text = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillStyle = '#82af3c';
+                    // すべて一番上から降らせる
+                    ctx.fillText(text, colX[k], drops[k] * fontSizes[k]);
+                    if(drops[k] * fontSizes[k] > height && Math.random() > 0.92) {
+                        drops[k] = 0;
+                    }
+                    drops[k]++;
+                }
+            }
+            if(currentFrame < totalFrames) currentFrame++;
+        }
+
+        let matrixInterval = setInterval(drawMatrix, 50);
+
+        // リサイズ対応
+        window.addEventListener('resize', () => {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            initMatrix();
+            // 再度出現タイミングをランダムに
+            appeared = Array(columns).fill(false);
+            appearFrames = [];
+            for(let i = 0; i < columns; i++) {
+                appearFrames[i] = Math.floor(Math.random() * totalFrames);
+            }
+            currentFrame = 0;
+        });
+
+        // 4秒後に1秒かけてフェードアウト
+        setTimeout(() => {
+            overlay.style.transition = "opacity 1s";
+            overlay.classList.add('hide');
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                clearInterval(matrixInterval);
+            }, 1000);
+        }, 4000);
+    });
+    </script>
+</body>
+</html>
